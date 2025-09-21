@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Album Download</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            background-color: #f7f7f7;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        .status {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            border-left: 4px solid #3498db;
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .progress-bar {
+            width: 0%;
+            height: 20px;
+            background-color: #4CAF50;
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .manual-links {
+            margin-top: 30px;
+            text-align: left;
+        }
+        .manual-links summary {
+            cursor: pointer;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border-radius: 5px;
+        }
+        .file-list {
+            list-style-type: none;
+            padding: 0;
+        }
+        .file-list li {
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .file-list a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .file-list a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Music Album Download</h1>
+        <p>Your download will start automatically. Please keep this page open until all downloads complete.</p>
+        
+        <div class="status" id="status">Preparing to download...</div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <button id="downloadButton">Start Download Now</button>
+        
+        <div class="manual-links">
+            <summary>Manual Download Options</summary>
+            <p>If automatic downloads don't work, you can download files individually:</p>
+            <ul class="file-list" id="fileList">
+                <!-- File links will be generated here -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const files = [
+            {name: "BB-BATONGO_1-roll-1.mp3", url: "https://www.dropbox.com/scl/fi/ac9cgnoiwek84kioohypp/BB-BATONGO_1-roll-1.mp3?rlkey=bpn1be9jybtxgl3m79yoywx2x&st=modlmg1b&dl=1"},
+            {name: "BB-BATONGO_break-record.mp3", url: "https://www.dropbox.com/scl/fi/bf6264e20ttjari02gueh/BB-BATONGO_break-record.mp3?rlkey=j94g8ps9cchkslnw82ykwv0oj&st=gmzd10vc&dl=1"},
+            {name: "BB-BATONGO_da-koto-basaba.mp3", url: "https://www.dropbox.com/scl/fi/v2vx567uz1f177fq8xusc/BB-BATONGO_da-koto-basaba.mp3?rlkey=8ubzicer4hu5wkxwoynykjfbi&st=g6bhp381&dl=1"},
+            {name: "BB-BATONGO_dont-steal.mp3", url: "https://www.dropbox.com/scl/fi/w5iyi2jadpixl0istttas/BB-BATONGO_dont-steal.mp3?rlkey=dqv3iife3pt68phwi4k1oui00&st=d3al8k7p&dl=1"},
+            {name: "BB-BATONGO_gono.mp3", url: "https://www.dropbox.com/scl/fi/3h4yjugfad2pgw29jva4w/BB-BATONGO_gono.mp3?rlkey=1pw7917ynah4s57w4fmywv5mq&st=ynlc5vrd&dl=1"},
+            {name: "BB-BATONGO_guy-guy-dakopa.mp3", url: "https://www.dropbox.com/scl/fi/ufslxqk44ndx1krobhfja/BB-BATONGO_guy-guy-dakopa.mp3?rlkey=kufqi1fmlkjqw9ex2fiffs3t0&st=2pw3wn63&dl=1"},
+            {name: "BB-BATONGO_laziness.mp3", url: "https://www.dropbox.com/scl/fi/72vrr0fc627ax95lqola5/BB-BATONGO_laziness.mp3?rlkey=yv4k5t0nz7misp7wu7x3jzoqq&st=gpdktdax&dl=1"},
+            {name: "BB-BATONGO_senior-man.mp3", url: "https://www.dropbox.com/scl/fi/k5otp0koy4y9shl9g79zr/BB-BATONGO_senior-man.mp3?rlkey=3nmrqxnxxbmp4xam31zj02e16&st=pmkigvst&dl=1"},
+            {name: "BB-BATONGO_suure-ka-daani.mp3", url: "https://www.dropbox.com/scl/fi/ucyqqiby6ry9gy2xy7fgw/BB-BATONGO_suure-ka-daani.mp3?rlkey=5c6a2sx2gvn3wgsr90iji1518&st=aokrdsak&dl=1"},
+            {name: "BB-BATONGO_tax.mp3", url: "https://www.dropbox.com/scl/fi/gc0zqjvc17hjwud1g5118/BB-BATONGO_tax.mp3?rlkey=fn36w0njiauqhr4b3du6q5e8k&st=4pvd2ryq&dl=1"},
+            {name: "BB-BATONGO_y3m-po-or3.mp3", url: "https://www.dropbox.com/scl/fi/xvy0tgr5qyrblnxukgh2t/BB-BATONGO_y3m-po-or3.mp3?rlkey=suipseg5tgk2uu20dlwcubg34&st=o0koaes5&dl=1"}
+        ];
+
+        let currentIndex = 0;
+        let downloadStarted = false;
+        const statusElement = document.getElementById('status');
+        const progressBar = document.getElementById('progressBar');
+        const downloadButton = document.getElementById('downloadButton');
+        const fileListElement = document.getElementById('fileList');
+
+        files.forEach(file => {
+            const listItem = document.createElement('li');
+            const link = document.createElement('a');
+            link.href = file.url;
+            link.textContent = file.name;
+            link.setAttribute('download', '');
+            listItem.appendChild(link);
+            fileListElement.appendChild(listItem);
+        });
+
+        function updateProgress() {
+            const progress = (currentIndex / files.length) * 100;
+            progressBar.style.width = progress + '%';
+            statusElement.textContent = `Downloading ${currentIndex} of ${files.length}: ${files[currentIndex - 1]?.name || ''}`;
+        }
+
+        function downloadNext() {
+            if (currentIndex < files.length) {
+                updateProgress();
+                const link = document.createElement('a');
+                link.href = files[currentIndex].url;
+                link.download = files[currentIndex].name;
+                link.style.display = 'none';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                currentIndex++;
+                setTimeout(downloadNext, 1500);
+            } else {
+                statusElement.textContent = 'All downloads completed!';
+                downloadButton.textContent = 'Download Complete';
+                downloadButton.disabled = true;
+            }
+        }
+
+        function startDownload() {
+            if (!downloadStarted) {
+                downloadStarted = true;
+                downloadButton.disabled = true;
+                downloadButton.textContent = 'Downloading...';
+                downloadNext();
+            }
+        }
+
+        downloadButton.addEventListener('click', startDownload);
+        window.addEventListener('load', function() {
+            setTimeout(startDownload, 1000);
+        });
+    </script>
+</body>
+</html>
